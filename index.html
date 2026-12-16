@@ -3,256 +3,466 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculadora de automatización</title>
-<meta name="description" content="Calcula cuánta plata y cuántos días al año pierde tu negocio haciendo tareas repetitivas a mano.">
+<title>¿Cuánta plata se te enfría?</title>
+<meta name="description" content="Para inmobiliarias: mete tus consultas del mes y el valor de un arriendo o una venta, y mira cuánta plata pierdes por no responder a tiempo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool, directo y sin tono de anuncio
-   IDEA un mapa de calor del año: cada celda es un día laboral que se va en tareas manuales
-   PICTURE la cuadrícula de días perdidos, con los recuperables encendidos en amarillo y rojo
-   COLOUR fondo navy #0b1433, escala azul #3b4fd8, turquesa #4fc1c6, amarillo #f7e463, rojo #e8452c
-   TYPE Red Hat Display 800 + Red Hat Text
-   LAYOUT laptop: tareas a la izquierda, resultado grande a la derecha; teléfono: título, resultado, tareas y barra fija abajo */
-:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1ff;--soft:#a9b3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
+/* VOICE herramienta de plata para dueños de inmobiliaria, sin palabras técnicas, como quien explica en una mesa
+   IDEA un termómetro de consultas: las que respondes a tiempo están calientes, las que respondes tarde se enfrían
+   PICTURE una cuadrícula de puntos, uno por consulta del mes, naranjas las calientes y azul hielo las que se enfriaron, con la plata grande encima
+   COLOUR navy #0b1433 de la marca, naranja caliente #ff8a3d, hielo #8fd3ff, amarillo #f7e463 para la plata
+   TYPE Red Hat Display 800 + Red Hat Text a 17px
+   LAYOUT tres pasos numerados; en cada uno preguntas a la izquierda y respuesta a la derecha; en teléfono todo en una columna con barra fija abajo */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#2a3870;--ink:#f1f3ff;--soft:#b3bce2;--hot:#ff8a3d;--ice:#8fd3ff;--yel:#f7e463;--ok:#5fd39a;--bad:#ff6b5b}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font:800 clamp(32px,4.6vw,50px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:20ch}
-h2{font:800 22px/1.2 "Red Hat Display",sans-serif;margin:0 0 14px}
-.lead{color:var(--soft);max-width:62ch;margin:0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(24px,3vw,40px);align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
-.res{position:sticky;top:16px}
-.big{font:800 clamp(40px,6.4vw,76px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;color:var(--yel);white-space:nowrap}
-.big-l{color:var(--soft);margin:0 0 6px}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:4px;margin:22px 0 10px}
-.d{aspect-ratio:1;border-radius:3px;background:var(--line)}
-.d.on{animation:pop .4s ease both}
-@keyframes pop{from{transform:scale(.3);opacity:0}}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:14px;margin-bottom:20px}
-.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:0 0 22px}
-.stat{border-top:2px solid var(--line);padding-top:8px}
-.stat b{display:block;font:800 24px/1.15 "Red Hat Display",sans-serif;white-space:nowrap}
-.stat span{color:var(--soft);font-size:14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 2.2em;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row:last-of-type{border-bottom:0}
-.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar div{height:100%;background:linear-gradient(90deg,var(--teal),var(--yel));border-radius:4px;transition:width .3s}
-input,select,button{font:inherit;font-size:16px;color:var(--ink)}
-input[type=text],input[type=number],select{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-input[type=number]{text-align:right;padding-right:6px}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.x{min-width:44px;min-height:44px;background:none;border:1px solid transparent;border-radius:8px;color:var(--soft);cursor:pointer;font-size:22px;line-height:1}
-.x:hover{border-color:var(--line);color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:10px;border:0;cursor:pointer;font-weight:700;text-decoration:none}
-.btn.main{background:var(--yel);color:#0b1433;width:100%;font-size:17px}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(32px,4.8vw,52px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:19ch}
+h2{font:800 clamp(24px,3vw,32px)/1.1 "Red Hat Display",sans-serif;margin:0 0 6px;text-wrap:balance}
+h3{font:800 19px/1.25 "Red Hat Display",sans-serif;margin:0 0 4px}
+.lead{color:var(--soft);max-width:60ch;margin:0;font-size:18px}
+.paso{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--yel);color:#0b1433;display:grid;place-items:center;font:800 22px "Red Hat Display",sans-serif}
+.paso p{margin:0;color:var(--soft)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}
+.q:first-child{padding-top:0}
+.q:last-child{border-bottom:0;padding-bottom:0}
+.q label,.q .lbl{display:block;font-weight:700;font-size:18px;margin-bottom:4px}
+.q small{display:block;color:var(--soft);font-size:15px;margin-bottom:10px}
+.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.step button{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 26px/1 "Red Hat Text",sans-serif;cursor:pointer;flex:none}
+.step button:hover{border-color:var(--soft)}
+.step button:active{transform:scale(.95)}
+.step input{width:5.5em;text-align:center;font-weight:700;font-size:22px}
+.step .de{color:var(--soft);font-size:16px}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{min-height:52px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:18px}
+.dinero{position:relative;max-width:20em}
+.dinero span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft);font-weight:700}
+.dinero input{width:100%;padding-left:34px;font-weight:700;font-size:20px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.tipo{display:flex;gap:10px;flex-wrap:wrap}
+.tipo button{min-height:52px;padding:8px 22px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.tipo button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#0b1433}
+.calc{font-size:15px;color:var(--soft);margin:8px 0 0}
+.calc b{color:var(--ink)}
+.sticky{position:sticky;top:16px}
+.big-l{color:var(--soft);margin:0 0 4px;font-size:17px}
+.big{font:800 clamp(42px,6.4vw,74px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;color:var(--yel);white-space:nowrap}
+.big-s{margin:6px 0 0;font-size:18px}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(13px,1fr));gap:5px;margin:22px 0 12px}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--hot);box-shadow:inset 0 -2px 0 #0003}
+.dot.fria{background:var(--ice);opacity:.95}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:15px}
+.key i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.explica{background:#0e1838;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:16px}
+.explica p{margin:0 0 6px}.explica p:last-child{margin:0}
+.verdict{border-radius:14px;padding:18px 20px;color:#0b1433;margin-bottom:18px}
+.verdict h3{font-size:24px;margin:0 0 4px}
+.verdict p{margin:0;font-size:17px}
+.v-si{background:var(--ok)}.v-tal{background:var(--yel)}.v-no{background:var(--bad);color:#fff}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px}
+.cifra{border-top:2px solid var(--line);padding-top:10px}
+.cifra b{display:block;font:800 26px/1.15 "Red Hat Display",sans-serif;white-space:nowrap}
+.cifra span{color:var(--soft);font-size:15px}
+.rango{display:flex;align-items:center;gap:14px}
+.rango input{flex:1;accent-color:var(--yel);min-height:44px;padding:0;border:0;background:none}
+.rango b{font:800 22px "Red Hat Display",sans-serif;min-width:3.4em;text-align:right;white-space:nowrap}
+.mes{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.4fr) 44px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.mes label{font-size:14px;color:var(--soft);display:block;margin-bottom:4px}
+.mes select,.mes input{width:100%}
+.mes select{font-size:16px;padding:8px}
+.mes .dinero input{font-size:17px}
+.x{width:44px;height:52px;border:1px solid transparent;border-radius:10px;background:none;color:var(--soft);font-size:24px;cursor:pointer}
+.x:hover{border-color:var(--line);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 22px;border-radius:12px;border:0;cursor:pointer;font-weight:700;font-size:17px;text-decoration:none}
+.btn.main{background:var(--yel);color:#0b1433;width:100%}
 .btn.main:hover{background:#fff27f}
-.btn.ghost{background:none;border:1px dashed var(--line);color:var(--soft);width:100%;margin-top:12px}
-.btn.ghost:hover{color:var(--ink);border-color:var(--soft)}
-.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:18px}
-label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
-.pct{display:flex;align-items:center;gap:12px;margin:18px 0 6px}
-.pct b{font:800 22px "Red Hat Display",sans-serif;min-width:3.2em;text-align:right;white-space:nowrap}
-input[type=range]{flex:1;accent-color:var(--yel);height:44px}
-.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
-.heads{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 2.2em;gap:8px;font-size:14px;color:var(--soft)}
-.note{font-size:14px;color:var(--soft);margin:12px 0 0;text-align:center}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:20px;color:var(--soft);font-size:15px}
-.how b{color:var(--ink)}
+.btn.otro{background:none;border:1px dashed var(--line);color:var(--soft);width:100%;margin-top:14px}
+.btn.otro:hover{color:var(--ink);border-color:var(--soft)}
+.barra{margin:14px 0}
+.barra div{display:flex;justify-content:space-between;gap:10px;font-size:16px;margin-bottom:6px}
+.barra div b{white-space:nowrap}
+.pista{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.pista i{display:block;height:100%;border-radius:8px;transition:width .35s}
+.aviso{font-size:14px;color:var(--soft);margin:10px 0 0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:20px;color:var(--soft);font-size:16px}
+.how p{margin:0}.how b{color:var(--ink);display:block;margin-bottom:2px}
 .dock{display:none}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
-@media(max-width:600px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#0b1433ee;border-top:1px solid var(--line);backdrop-filter:blur(6px)}.dock b{color:var(--yel);font:800 20px "Red Hat Display",sans-serif;white-space:nowrap}body{padding-bottom:70px}.fields{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.d.on{animation:none}.bar div{transition:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media(max-width:600px){
+.mes{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) 44px}.mes .m-mes{grid-column:1/3;grid-row:1}.mes .x{grid-column:3;grid-row:1}.mes .m-neg{grid-column:1;grid-row:2}.mes .m-plata{grid-column:2/4;grid-row:2}
+.dock{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#0b1433f2;border-top:1px solid var(--line);font-size:15px}
+.dock b{color:var(--yel);font:800 20px "Red Hat Display",sans-serif;white-space:nowrap}
+body{padding-bottom:72px}}
+@media(prefers-reduced-motion:reduce){.pista i{transition:none}}
 </style>
 </head>
 <body>
-<main class="band"><div class="wrap">
-  <h1>¿Cuánta plata pierde tu negocio haciendo todo a mano?</h1>
-  <p class="lead">Pon las tareas repetitivas de tu semana y cuánto vale una hora de trabajo. La calculadora te muestra lo que te cuestan al año y cuánto podrías recuperar automatizándolas.</p>
 
+<header class="band"><div class="wrap">
+  <h1>¿Cuánta plata se te enfría por no responder a tiempo?</h1>
+  <p class="lead">Cuando alguien pregunta por un inmueble y nadie le contesta rápido, busca otra inmobiliaria. Pon tus números y mira cuánto te cuesta eso cada mes. Toma 1 minuto.</p>
+</div></header>
+
+<!-- PASO 1 -->
+<section class="band" aria-labelledby="t1"><div class="wrap">
+  <div class="paso"><div class="num">1</div><div><h2 id="t1">Tus números</h2><p>Responde cuatro preguntas. Si no sabes el número exacto, pon uno aproximado.</p></div></div>
   <div class="grid">
-    <section class="panel" aria-labelledby="t-tareas">
-      <h2 id="t-tareas">Tus tareas repetitivas</h2>
-      <div class="fields">
-        <div><label for="moneda">Moneda</label>
-          <select id="moneda"><option value="COP">Pesos colombianos (COP)</option><option value="MXN">Pesos mexicanos (MXN)</option><option value="USD">Dólares (USD)</option><option value="EUR">Euros (EUR)</option></select></div>
-        <div><label for="hora">Costo de una hora de trabajo</label>
-          <input id="hora" type="number" min="0" step="1000" inputmode="decimal"></div>
+    <div class="panel">
+      <div class="q">
+        <label for="consultas">¿Cuántas consultas te llegan al mes?</label>
+        <small>Cuenta los mensajes de WhatsApp, portales, Instagram y llamadas de gente preguntando por inmuebles.</small>
+        <div class="step"><button type="button" data-paso="consultas:-10" aria-label="Menos 10">−</button><input id="consultas" type="number" inputmode="numeric" min="0" max="5000"><button type="button" data-paso="consultas:10" aria-label="Más 10">+</button><span class="de">consultas</span></div>
       </div>
-      <div class="heads"><span>Tarea</span><span style="white-space:nowrap">h/semana</span><span></span></div>
-      <div id="tareas"></div>
-      <button class="btn ghost" id="agregar" type="button">+ Agregar tarea</button>
-      <div class="pct"><label for="auto" style="margin:0;flex:none">Se puede automatizar</label><input id="auto" type="range" min="10" max="95" step="5"><b id="auto-v"></b></div>
-      <p class="hint">Entre el 60 y el 80 % es lo normal en tareas de mensajes, datos y seguimiento. Lo que requiere criterio humano se queda contigo.</p>
-      <button class="btn ghost" id="reiniciar" type="button">Volver a los valores de ejemplo</button>
-    </section>
-
-    <section class="panel res" aria-live="polite" aria-labelledby="t-res">
-      <p class="big-l" id="t-res">Lo que te cuestan estas tareas al año</p>
-      <div class="big" id="r-anual"></div>
-      <div class="days" id="dias" aria-hidden="true"></div>
-      <div class="key"><span><i style="background:var(--yel)"></i>Días que puedes recuperar</span><span><i style="background:var(--blue)"></i>Días que siguen siendo tuyos</span><span id="dias-txt"></span></div>
-      <div class="stats">
-        <div class="stat"><b id="r-ahorro" style="color:var(--yel)"></b><span>ahorro posible al año</span></div>
-        <div class="stat"><b id="r-mes"></b><span>costo cada mes</span></div>
-        <div class="stat"><b id="r-horas"></b><span>horas libres al mes</span></div>
+      <div class="q">
+        <label for="tarde">De cada 10 consultas, ¿cuántas respondes tarde o nunca?</label>
+        <small>"Tarde" es después de una hora. Sé sincero: un sábado o de noche, ¿quién contesta?</small>
+        <div class="step"><button type="button" data-paso="tarde:-1" aria-label="Menos 1">−</button><input id="tarde" type="number" inputmode="numeric" min="0" max="10"><button type="button" data-paso="tarde:1" aria-label="Más 1">+</button><span class="de">de cada 10</span></div>
       </div>
-      <div id="barras"></div>
-      <a class="btn main" id="cta" href="#" target="_blank" rel="noopener" style="margin-top:20px">Quiero automatizar esto</a>
-      <p class="note" id="cta-nota">Te respondo con una propuesta para tu caso.</p>
-    </section>
-  </div>
-</div></main>
+      <div class="q">
+        <span class="lbl" id="l-tipo">¿Qué negocio quieres calcular?</span>
+        <div class="tipo" role="group" aria-labelledby="l-tipo"><button type="button" data-tipo="arriendo">Un arriendo</button><button type="button" data-tipo="venta">Una venta</button></div>
+        <div style="margin-top:14px">
+          <label for="valor" id="l-valor">Valor del arriendo al mes</label>
+          <div class="dinero"><span>$</span><input id="valor" type="text" inputmode="numeric" autocomplete="off"></div>
+        </div>
+        <div style="margin-top:14px">
+          <label for="comision">¿Cuánto te ganas tú por cerrarlo?</label>
+          <div class="dinero"><span>$</span><input id="comision" type="text" inputmode="numeric" autocomplete="off"></div>
+          <p class="calc" id="comision-nota"></p>
+        </div>
+      </div>
+      <div class="q">
+        <label for="cierre">De cada 100 consultas, ¿cuántas terminan en negocio?</label>
+        <small>En inmobiliarias lo normal es entre 1 y 3. Si no sabes, deja 2.</small>
+        <div class="step"><button type="button" data-paso="cierre:-1" aria-label="Menos 1">−</button><input id="cierre" type="number" inputmode="numeric" min="0" max="100"><button type="button" data-paso="cierre:1" aria-label="Más 1">+</button><span class="de">de cada 100</span></div>
+      </div>
+    </div>
 
-<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-  <h2>Cómo se calcula</h2>
-  <div class="how">
-    <p><b>Costo anual</b> = horas por semana × 52 semanas × costo de una hora. Un mes se cuenta como 4,33 semanas.</p>
-    <p><b>Días laborales</b> = horas al año ÷ 8. Cada cuadrito de la gráfica es un día completo de trabajo.</p>
-    <p><b>Ahorro posible</b> = costo anual × el porcentaje que se puede automatizar. Es una estimación: el número real depende de tus procesos.</p>
+    <div class="panel sticky" aria-live="polite">
+      <p class="big-l">Plata que se te enfría cada mes</p>
+      <div class="big" id="r-mes"></div>
+      <p class="big-s" id="r-anio"></p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="key"><span><i style="background:var(--hot)"></i>Respondidas a tiempo</span><span><i style="background:var(--ice)"></i>Se enfriaron</span><span id="dots-nota"></span></div>
+      <div class="explica" id="explica"></div>
+    </div>
   </div>
 </div></section>
 
-<div class="dock" aria-hidden="true"><span>Ahorro posible al año</span><b id="dock-v"></b></div>
+<!-- PASO 2 -->
+<section class="band" aria-labelledby="t2"><div class="wrap">
+  <div class="paso"><div class="num">2</div><div><h2 id="t2">¿Vale la pena invertir en responder a tiempo?</h2><p>Pon lo que cuesta la automatización y mira en cuánto tiempo la recuperas, antes de decidir.</p></div></div>
+  <div class="grid">
+    <div class="panel">
+      <div class="q">
+        <label for="inicial">Pago inicial de la automatización</label>
+        <small>Lo que pagas una sola vez para instalarla.</small>
+        <div class="dinero"><span>$</span><input id="inicial" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <label for="mensual">Pago mensual</label>
+        <small>Lo que pagas cada mes para que siga funcionando.</small>
+        <div class="dinero"><span>$</span><input id="mensual" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <label for="recupera">De la plata que se te enfría, ¿cuánta crees que recuperas?</label>
+        <small>Nadie recupera el 100 %. Mejor calcular por lo bajo: con la mitad ya es un buen escenario.</small>
+        <div class="rango"><input id="recupera" type="range" min="10" max="90" step="5"><b id="recupera-v"></b></div>
+      </div>
+      <p class="aviso">Los precios que aparecen al abrir son de ejemplo. Cámbialos por los de tu propuesta.</p>
+    </div>
+
+    <div class="panel sticky" aria-live="polite">
+      <div class="verdict" id="veredicto"></div>
+      <div class="cifras">
+        <div class="cifra"><b id="v-recupera"></b><span>plata que recuperas al mes</span></div>
+        <div class="cifra"><b id="v-neto"></b><span>te queda libre al mes, ya pagada la mensualidad</span></div>
+        <div class="cifra"><b id="v-anio"></b><span>te queda libre en el primer año, ya pagado todo</span></div>
+      </div>
+      <div class="explica" id="v-explica"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- PASO 3 -->
+<section class="band" aria-labelledby="t3"><div class="wrap">
+  <div class="paso"><div class="num">3</div><div><h2 id="t3">Mide lo que te devuelve, mes a mes</h2><p>Cada fin de mes anota cuántos negocios cerraste gracias a responder a tiempo. Aquí ves si ya recuperaste lo que invertiste.</p></div></div>
+  <div class="grid">
+    <div class="panel">
+      <div id="meses"></div>
+      <p class="aviso" id="ejemplo-nota"></p>
+      <button type="button" class="btn otro" id="agregar">+ Anotar otro mes</button>
+    </div>
+    <div class="panel sticky" aria-live="polite">
+      <p class="big-l">Por cada $1 que has invertido te han vuelto</p>
+      <div class="big" id="m-retorno" style="font-size:clamp(40px,5.6vw,64px)"></div>
+      <div class="barra"><div><span>Lo que has invertido</span><b id="m-inv"></b></div><div class="pista"><i id="b-inv" style="background:var(--ice)"></i></div></div>
+      <div class="barra"><div><span>Lo que te ha dejado</span><b id="m-gan"></b></div><div class="pista"><i id="b-gan" style="background:var(--yel)"></i></div></div>
+      <div class="explica" id="m-explica"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="grid">
+    <div>
+      <h2>¿Quieres dejar de perder esa plata?</h2>
+      <p class="lead" style="margin-top:8px">Te muestro cómo una automatización le responde a cada consulta en segundos, de día, de noche y los domingos.</p>
+    </div>
+    <div>
+      <a class="btn main" id="cta" href="#" target="_blank" rel="noopener">Quiero responder a tiempo</a>
+      <p class="aviso" id="cta-nota" style="text-align:center"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 style="margin-bottom:16px">Cómo se hace la cuenta</h2>
+  <div class="how">
+    <p><b>Consultas que se enfrían</b>Tus consultas del mes × las que respondes tarde. Si te llegan 120 y respondes tarde 4 de cada 10, se enfrían 48.</p>
+    <p><b>Negocios que se pierden</b>Consultas que se enfrían × cuántas cierras de cada 100. Con 48 frías y 2 de cada 100, pierdes casi 1 negocio al mes.</p>
+    <p><b>Plata que se enfría</b>Negocios perdidos × lo que te ganas por cada uno. Es lo que dejas de ganar, no lo que pierdes de tu bolsillo.</p>
+    <p><b>Lo que te devuelve</b>Lo que has ganado gracias a la automatización ÷ lo que has pagado por ella. Si sale más de $1, ya te está dejando plata.</p>
+  </div>
+</div></section>
+
+<div class="dock" aria-hidden="true"><span>Se te enfría al mes</span><b id="dock-v"></b></div>
 
 <script>
 {
-  // ====== CONFIGURACIÓN: cambia esto ======
+  // ====== CONFIGURACIÓN ======
   const CONFIG = {
-    // Link del botón final: tu WhatsApp (https://wa.me/57XXXXXXXXXX) o tu formulario
-    CTA_URL: '',
-    // Si es WhatsApp, el mensaje se arma solo con los resultados
-    CTA_ES_WHATSAPP: true,
+    // Tu WhatsApp con indicativo, sin + ni espacios (ej: 573001234567)
+    WHATSAPP: '',
   };
 
-  const EJEMPLO = {
-    moneda: 'COP', hora: 25000, auto: 70,
-    tareas: [
-      { n: 'Responder mensajes y DMs', h: 6 },
-      { n: 'Pasar datos a Excel o al CRM', h: 4 },
-      { n: 'Hacer cotizaciones', h: 3 },
-      { n: 'Hacer seguimiento a clientes', h: 3 },
-      { n: 'Armar reportes', h: 2 },
-    ],
-  };
-  const PASO = { COP: 1000, MXN: 10, USD: 1, EUR: 1 };
-  const HORA_DEF = { COP: 25000, MXN: 150, USD: 10, EUR: 10 };
-  const KEY = 'calc-auto-v1';
-  const $ = (id) => document.getElementById(id);
+  const KEY = 'calc-enfria-v1';
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const hoy = new Date();
+  const claveMes = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  const mesAtras = (n) => claveMes(new Date(hoy.getFullYear(), hoy.getMonth() - n, 1));
+  const nombreMes = (k) => { const [a, m] = k.split('-'); return MESES[+m - 1] + ' ' + a; };
+
+  const EJEMPLO = () => ({
+    consultas: 120, tarde: 4, tipo: 'arriendo', valor: 2500000, comision: 2500000, comisionManual: false, cierre: 2,
+    inicial: 1500000, mensual: 350000, recupera: 50,
+    meses: [{ mes: mesAtras(2), negocios: 1, plata: 2500000 }, { mes: mesAtras(1), negocios: 2, plata: 5000000 }],
+    ejemplo: true,
+  });
 
   let st;
-  try { st = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { st = null; }
-  if (!st || !Array.isArray(st.tareas)) st = JSON.parse(JSON.stringify(EJEMPLO));
-
+  try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { st = null; }
+  if (!st || !Array.isArray(st.meses)) st = EJEMPLO();
   const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const dinero = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: st.moneda, maximumFractionDigits: 0 }).format(v);
-  const corto = (v) => {
-    const a = Math.abs(v);
-    if (a < 1e6) return dinero(v);
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: st.moneda, maximumFractionDigits: 1 }).format(v / 1e6) + ' M';
-  };
-  const num = (v, d = 0) => new Intl.NumberFormat('es-CO', { maximumFractionDigits: d }).format(v);
 
-  function pintarTareas() {
-    $('tareas').innerHTML = st.tareas.map((t, i) =>
-      '<div class="heads" style="padding:6px 0">' +
-      '<input type="text" id="tn' + i + '" data-i="' + i + '" data-k="n" value="' + esc(t.n) + '" aria-label="Nombre de la tarea">' +
-      '<input type="number" id="th' + i + '" data-i="' + i + '" data-k="h" min="0" max="60" step="0.5" value="' + esc(t.h) + '" aria-label="Horas por semana">' +
-      '<button class="x" type="button" data-del="' + i + '" aria-label="Quitar tarea">×</button></div>'
-    ).join('');
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v) => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(Math.round(v));
+  const plata = (v) => '$' + fmt(v);
+  const corto = (v) => Math.abs(v) >= 1e6 ? '$' + new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(v / 1e6) + ' millones' : plata(v);
+  const leerDinero = (t) => +String(t).replace(/\D/g, '') || 0;
+  const plural = (n, s, p) => (n === 1 ? s : p);
+
+  // ---------- Comisión sugerida ----------
+  function comisionSugerida() { return st.tipo === 'venta' ? st.valor * 0.03 : st.valor; }
+  function notaComision() {
+    if (st.comisionManual) return 'Pusiste tu propia cifra. <button type="button" id="volver" style="background:none;border:0;color:var(--yel);text-decoration:underline;cursor:pointer;padding:0;font-size:15px">Volver a la sugerida</button>';
+    return st.tipo === 'venta'
+      ? 'Lo calculamos como el <b>3 % del valor</b>, lo usual en Colombia. Si ganas otra cosa, cámbialo.'
+      : 'Lo calculamos como <b>un mes de arriendo</b>, lo usual por conseguir el inquilino. Si ganas otra cosa, cámbialo.';
   }
 
-  function calcular() {
-    const hora = Math.max(0, +st.hora || 0);
-    const pct = st.auto / 100;
-    const hSem = st.tareas.reduce((a, t) => a + Math.max(0, +t.h || 0), 0);
-    const anual = hSem * 52 * hora;
-    const ahorro = anual * pct;
-    $('r-anual').textContent = corto(anual);
-    $('r-ahorro').textContent = corto(ahorro);
-    $('r-mes').textContent = corto(anual / 12);
-    $('r-horas').textContent = num(hSem * 4.33 * pct) + ' h';
-    $('dock-v').textContent = corto(ahorro);
-    $('auto-v').textContent = st.auto + ' %';
+  // ---------- Paso 1 ----------
+  function paso1() {
+    const frias = st.consultas * st.tarde / 10;
+    const perdidos = frias * st.cierre / 100;
+    const mes = perdidos * st.comision;
+    $('r-mes').textContent = corto(mes);
+    $('r-anio').textContent = 'Al año son ' + corto(mes * 12) + '.';
+    $('dock-v').textContent = corto(mes);
 
-    const dias = Math.round((hSem * 52) / 8);
-    const recup = Math.round(dias * pct);
-    const MAX = 150;
-    const vis = Math.min(dias, MAX);
-    const recVis = Math.round(vis * pct);
-    $('dias').innerHTML = Array.from({ length: vis }, (_, i) => {
-      if (i >= recVis) return '<div class="d" style="background:var(--blue)"></div>';
-      const c = i < recVis * 0.33 ? 'var(--red)' : i < recVis * 0.66 ? '#f2a03d' : 'var(--yel)';
-      return '<div class="d on" style="background:' + c + ';animation-delay:' + Math.min(i * 6, 600) + 'ms"></div>';
-    }).join('');
-    $('dias-txt').textContent = num(dias) + ' días laborales al año' + (dias > MAX ? ' (se muestran ' + MAX + ')' : '') + ', ' + num(recup) + ' recuperables';
+    const MAX = 200;
+    const total = Math.round(st.consultas);
+    const vis = Math.min(total, MAX);
+    const friasVis = Math.round(vis * st.tarde / 10);
+    $('dots').innerHTML = Array.from({ length: vis }, (_, i) => '<div class="dot' + (i >= vis - friasVis ? ' fria' : '') + '"></div>').join('');
+    $('dots-nota').textContent = total > MAX ? 'Cada punto es una consulta (se muestran ' + MAX + ' de ' + fmt(total) + ')' : 'Cada punto es una consulta';
 
-    const maxH = Math.max(1, ...st.tareas.map((t) => +t.h || 0));
-    $('barras').innerHTML = st.tareas.filter((t) => +t.h > 0).map((t) =>
-      '<div class="row"><span>' + esc(t.n || 'Tarea sin nombre') + '</span>' +
-      '<span style="text-align:right;white-space:nowrap">' + esc(corto((+t.h) * 52 * hora)) + '</span><span></span>' +
-      '<div class="bar"><div style="width:' + ((+t.h / maxH) * 100).toFixed(1) + '%"></div></div></div>'
-    ).join('');
+    const nf = Math.round(frias);
+    const r1 = Math.round(perdidos * 10) / 10;
+    const textoPerdidos = perdidos >= 0.9
+      ? new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(r1) + ' ' + plural(r1, 'negocio', 'negocios') + ' al mes'
+      : perdidos > 0 ? '1 negocio cada ' + fmt(Math.max(2, Math.round(1 / perdidos))) + ' meses' : 'ningún negocio';
+    $('explica').innerHTML =
+      '<p>Cada mes <b>' + fmt(nf) + ' ' + plural(nf, 'consulta', 'consultas') + '</b> se enfrían porque nadie les contesta a tiempo.</p>' +
+      '<p>Con lo que cierras normalmente, eso es <b>' + textoPerdidos + '</b> que se va con otra inmobiliaria.</p>';
+    return mes;
+  }
 
-    const cta = $('cta');
-    if (CONFIG.CTA_URL) {
-      let url = CONFIG.CTA_URL;
-      if (CONFIG.CTA_ES_WHATSAPP) {
-        const msg = 'Hola, usé tu calculadora. Pierdo cerca de ' + dinero(anual) + ' al año en tareas manuales (' + num(hSem, 1) + ' h por semana). Quiero ver cómo automatizarlas.';
-        url += (url.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(msg);
-      }
-      cta.href = url;
-      cta.removeAttribute('aria-disabled');
+  // ---------- Paso 2 ----------
+  function paso2(mesEnfriado) {
+    const recupera = mesEnfriado * st.recupera / 100;
+    const neto = recupera - st.mensual;
+    const anio = neto * 12 - st.inicial;
+    $('recupera-v').textContent = st.recupera + ' %';
+    $('v-recupera').textContent = corto(recupera);
+    $('v-neto').textContent = corto(neto);
+    $('v-neto').style.color = neto < 0 ? 'var(--bad)' : '';
+    $('v-anio').textContent = corto(anio);
+    $('v-anio').style.color = anio < 0 ? 'var(--bad)' : '';
+
+    let cls, titulo, texto;
+    if (neto <= 0) {
+      cls = 'v-no'; titulo = 'Con estos números, todavía no';
+      texto = 'Lo que recuperarías no alcanza a pagar la mensualidad. Revisa si tus consultas o tu comisión son más altas de lo que pusiste.';
     } else {
-      cta.href = '#';
-      cta.setAttribute('aria-disabled', 'true');
-      $('cta-nota').textContent = 'Falta configurar el link de este botón (CTA_URL).';
+      const meses = st.inicial / neto;
+      const m = Math.max(1, Math.ceil(meses));
+      const cuando = st.inicial <= 0 ? 'desde el primer mes' : 'en ' + m + ' ' + plural(m, 'mes', 'meses');
+      if (meses <= 4) { cls = 'v-si'; titulo = 'Sí vale la pena'; }
+      else if (meses <= 12) { cls = 'v-tal'; titulo = 'Vale la pena, con paciencia'; }
+      else { cls = 'v-no'; titulo = 'Piénsalo bien'; }
+      texto = 'Recuperas lo que invertiste ' + cuando + '. Después de eso, todo lo que recuperes es ganancia.';
     }
-    guardar();
+    $('veredicto').className = 'verdict ' + cls;
+    $('veredicto').innerHTML = '<h3>' + titulo + '</h3><p>' + texto + '</p>';
+
+    const necesita = st.comision > 0 ? st.mensual / st.comision : 0;
+    let cubrir;
+    if (st.comision <= 0) cubrir = 'Pon cuánto te ganas por negocio para ver cuántos necesitas.';
+    else if (necesita < 1 / 12) cubrir = 'Con <b>un solo negocio extra</b> pagas más de un año de mensualidad.';
+    else if (necesita <= 1) cubrir = 'Para pagar la mensualidad te basta con <b>1 negocio extra cada ' + fmt(Math.max(1, Math.floor(1 / necesita))) + ' ' + plural(Math.max(1, Math.floor(1 / necesita)), 'mes', 'meses') + '</b>.';
+    else cubrir = 'Para pagar la mensualidad necesitas <b>' + fmt(Math.ceil(necesita)) + ' negocios extra al mes</b>.';
+    $('v-explica').innerHTML = '<p>' + cubrir + '</p>';
   }
 
+  // ---------- Paso 3 ----------
+  function opcionesMes(sel) {
+    let o = '';
+    for (let i = 0; i < 24; i++) { const k = mesAtras(i); o += '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + nombreMes(k) + '</option>'; }
+    if (sel && !o.includes('"' + sel + '"')) o = '<option value="' + sel + '" selected>' + nombreMes(sel) + '</option>' + o;
+    return o;
+  }
+  function pintarMeses() {
+    $('meses').innerHTML = st.meses.length ? st.meses.map((m, i) =>
+      '<div class="mes" data-i="' + i + '">' +
+      '<div class="m-mes"><label for="mm' + i + '">Mes</label><select id="mm' + i + '" data-k="mes">' + opcionesMes(m.mes) + '</select></div>' +
+      '<div class="m-neg"><label for="mn' + i + '">Negocios</label><input id="mn' + i + '" data-k="negocios" type="number" inputmode="numeric" min="0" value="' + (+m.negocios || 0) + '"></div>' +
+      '<div class="m-plata"><label for="mp' + i + '">Plata que te dejaron</label><div class="dinero"><span>$</span><input id="mp' + i + '" data-k="plata" type="text" inputmode="numeric" value="' + fmt(+m.plata || 0) + '"></div></div>' +
+      '<button type="button" class="x" data-del="' + i + '" aria-label="Borrar ' + nombreMes(m.mes) + '">×</button></div>'
+    ).join('') : '<p class="aviso" style="margin:0">Todavía no has anotado ningún mes. Al terminar tu primer mes con la automatización, anótalo aquí.</p>';
+    $('ejemplo-nota').innerHTML = st.ejemplo && st.meses.length ? 'Estos meses son de ejemplo. <button type="button" id="borrar-ej" style="background:none;border:0;color:var(--yel);text-decoration:underline;cursor:pointer;padding:0;font-size:14px">Borrarlos</button>' : '';
+  }
+  function paso3() {
+    const n = new Set(st.meses.map((m) => m.mes)).size;
+    const inv = n ? st.inicial + st.mensual * n : 0;
+    const gan = st.meses.reduce((a, m) => a + (+m.plata || 0), 0);
+    const tope = Math.max(inv, gan, 1);
+    $('m-inv').textContent = plata(inv);
+    $('m-gan').textContent = plata(gan);
+    $('b-inv').style.width = (inv / tope * 100) + '%';
+    $('b-gan').style.width = (gan / tope * 100) + '%';
+    const ret = inv > 0 ? gan / inv : 0;
+    $('m-retorno').textContent = inv > 0 ? '$' + new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(ret) : '—';
+    $('m-retorno').style.color = inv > 0 && ret < 1 ? 'var(--ice)' : '';
+    let t;
+    if (!n) t = 'Anota tu primer mes para ver cuánto te devuelve.';
+    else if (gan >= inv) t = '<b>Ya recuperaste lo que invertiste</b> y vas ' + plata(gan - inv) + ' arriba. Desde aquí, cada negocio es ganancia.';
+    else t = 'Llevas ' + n + ' ' + plural(n, 'mes', 'meses') + '. Te faltan <b>' + plata(inv - gan) + '</b> para recuperar lo invertido' + (st.comision > 0 ? ', o sea unos ' + fmt(Math.ceil((inv - gan) / st.comision)) + ' ' + plural(Math.ceil((inv - gan) / st.comision), 'negocio', 'negocios') + ' más.' : '.');
+    $('m-explica').innerHTML = '<p>' + t + '</p>';
+  }
+
+  // ---------- Pintar todo ----------
+  function todo() { paso2(paso1()); paso3(); guardar(); }
   function sincronizar() {
-    $('moneda').value = st.moneda;
-    $('hora').value = st.hora;
-    $('hora').step = PASO[st.moneda] || 1;
-    $('auto').value = st.auto;
-    pintarTareas();
-    calcular();
+    ['consultas', 'tarde', 'cierre'].forEach((k) => { $(k).value = st[k]; });
+    ['valor', 'comision', 'inicial', 'mensual'].forEach((k) => { $(k).value = fmt(st[k]); });
+    $('recupera').value = st.recupera;
+    document.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === st.tipo)));
+    $('l-valor').textContent = st.tipo === 'venta' ? 'Valor del inmueble' : 'Valor del arriendo al mes';
+    $('comision-nota').innerHTML = notaComision();
+    pintarMeses();
+    todo();
   }
 
-  $('tareas').addEventListener('input', (e) => {
-    const el = e.target, i = +el.dataset.i;
-    if (!st.tareas[i]) return;
-    st.tareas[i][el.dataset.k] = el.dataset.k === 'h' ? Math.min(60, Math.max(0, +el.value || 0)) : el.value;
-    calcular();
+  // ---------- Eventos ----------
+  const LIM = { consultas: [0, 5000], tarde: [0, 10], cierre: [0, 100] };
+  const fijar = (k, v) => { st[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], Math.round(+v || 0))); };
+  document.addEventListener('click', (e) => {
+    const p = e.target.closest('[data-paso]');
+    if (p) { const [k, d] = p.dataset.paso.split(':'); fijar(k, st[k] + +d); $(k).value = st[k]; todo(); return; }
+    const t = e.target.closest('[data-tipo]');
+    if (t) {
+      st.tipo = t.dataset.tipo;
+      st.valor = st.tipo === 'venta' ? 350000000 : 2500000;
+      if (!st.comisionManual) st.comision = comisionSugerida();
+      sincronizar(); return;
+    }
+    if (e.target.id === 'volver') { st.comisionManual = false; st.comision = comisionSugerida(); sincronizar(); return; }
+    if (e.target.id === 'borrar-ej') { st.meses = []; st.ejemplo = false; pintarMeses(); todo(); return; }
+    const d = e.target.closest('[data-del]');
+    if (d) { st.meses.splice(+d.dataset.del, 1); st.ejemplo = false; pintarMeses(); todo(); }
   });
-  $('tareas').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-del]');
-    if (!b) return;
-    st.tareas.splice(+b.dataset.del, 1);
-    pintarTareas(); calcular();
+  ['consultas', 'tarde', 'cierre'].forEach((k) => {
+    $(k).addEventListener('input', (e) => { fijar(k, e.target.value); todo(); });
+    $(k).addEventListener('blur', (e) => { e.target.value = st[k]; });
   });
+  function campoDinero(k, alCambiar) {
+    $(k).addEventListener('input', (e) => {
+      st[k] = leerDinero(e.target.value);
+      e.target.value = st[k] ? fmt(st[k]) : '';
+      if (alCambiar) alCambiar();
+      todo();
+    });
+  }
+  campoDinero('valor', () => { if (!st.comisionManual) { st.comision = comisionSugerida(); $('comision').value = fmt(st.comision); } });
+  campoDinero('comision', () => { if (!st.comisionManual) { st.comisionManual = true; $('comision-nota').innerHTML = notaComision(); } });
+  campoDinero('inicial');
+  campoDinero('mensual');
+  $('recupera').addEventListener('input', (e) => { st.recupera = +e.target.value; todo(); });
+
+  $('meses').addEventListener('input', (e) => {
+    const fila = e.target.closest('.mes'); if (!fila) return;
+    const m = st.meses[+fila.dataset.i], k = e.target.dataset.k;
+    st.ejemplo = false;
+    if (k === 'mes') m.mes = e.target.value;
+    if (k === 'negocios') {
+      m.negocios = Math.max(0, Math.round(+e.target.value || 0));
+      m.plata = m.negocios * st.comision;
+      fila.querySelector('[data-k=plata]').value = fmt(m.plata);
+    }
+    if (k === 'plata') { m.plata = leerDinero(e.target.value); e.target.value = m.plata ? fmt(m.plata) : ''; }
+    $('ejemplo-nota').innerHTML = '';
+    todo();
+  });
+  $('meses').addEventListener('change', (e) => { if (e.target.dataset.k === 'mes') pintarMeses(); });
   $('agregar').addEventListener('click', () => {
-    st.tareas.push({ n: 'Nueva tarea', h: 1 });
-    pintarTareas(); calcular();
-    const el = $('tn' + (st.tareas.length - 1));
-    el.focus(); el.select();
+    const usados = new Set(st.meses.map((m) => m.mes));
+    let i = 0; while (usados.has(mesAtras(i)) && i < 23) i++;
+    st.meses.push({ mes: mesAtras(i), negocios: 0, plata: 0 });
+    pintarMeses(); todo();
+    $('mn' + (st.meses.length - 1)).focus();
   });
-  $('moneda').addEventListener('change', (e) => {
-    st.moneda = e.target.value;
-    st.hora = HORA_DEF[st.moneda];
-    sincronizar();
-  });
-  $('hora').addEventListener('input', (e) => { st.hora = +e.target.value || 0; calcular(); });
-  $('auto').addEventListener('input', (e) => { st.auto = +e.target.value; calcular(); });
-  $('reiniciar').addEventListener('click', () => { st = JSON.parse(JSON.stringify(EJEMPLO)); sincronizar(); });
-  $('cta').addEventListener('click', (e) => { if (!CONFIG.CTA_URL) e.preventDefault(); });
+
+  const cta = $('cta');
+  if (CONFIG.WHATSAPP) {
+    cta.addEventListener('click', () => {
+      const msg = 'Hola, usé la calculadora: se me enfrían cerca de ' + corto(st.consultas * st.tarde / 10 * st.cierre / 100 * st.comision) + ' al mes por no responder a tiempo. Quiero ver cómo solucionarlo.';
+      cta.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent(msg);
+    });
+  } else {
+    cta.addEventListener('click', (e) => e.preventDefault());
+    $('cta-nota').textContent = 'Falta configurar el WhatsApp de este botón.';
+  }
 
   sincronizar();
 }
