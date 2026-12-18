@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿Cuánta plata se te enfría?</title>
-<meta name="description" content="Para inmobiliarias: mete tus consultas del mes y el valor de un arriendo o una venta, y mira cuánta plata pierdes por no responder a tiempo.">
+<meta name="description" content="Para inmobiliarias: mete tus consultas, tus negocios y lo que ganas en un mes, y mira cuánta plata pierdes por no responder a tiempo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -49,9 +49,6 @@ input,select{min-height:52px;background:var(--bg);border:1px solid var(--line);b
 .dinero span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft);font-weight:700}
 .dinero input{width:100%;padding-left:34px;font-weight:700;font-size:20px}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.tipo{display:flex;gap:10px;flex-wrap:wrap}
-.tipo button{min-height:52px;padding:8px 22px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
-.tipo button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#0b1433}
 .calc{font-size:15px;color:var(--soft);margin:8px 0 0}
 .calc b{color:var(--ink)}
 .sticky{position:sticky;top:16px}
@@ -115,7 +112,7 @@ body{padding-bottom:72px}}
 
 <!-- PASO 1 -->
 <section class="band" aria-labelledby="t1"><div class="wrap">
-  <div class="paso"><div class="num">1</div><div><h2 id="t1">Tus números</h2><p>Responde cuatro preguntas. Si no sabes el número exacto, pon uno aproximado.</p></div></div>
+  <div class="paso"><div class="num">1</div><div><h2 id="t1">Tus números</h2><p>Responde cuatro preguntas sobre un mes normal. Si no sabes el número exacto, pon uno aproximado.</p></div></div>
   <div class="grid">
     <div class="panel">
       <div class="q">
@@ -129,22 +126,15 @@ body{padding-bottom:72px}}
         <div class="step"><button type="button" data-paso="tarde:-1" aria-label="Menos 1">−</button><input id="tarde" type="number" inputmode="numeric" min="0" max="10"><button type="button" data-paso="tarde:1" aria-label="Más 1">+</button><span class="de">de cada 10</span></div>
       </div>
       <div class="q">
-        <span class="lbl" id="l-tipo">¿Qué negocio quieres calcular?</span>
-        <div class="tipo" role="group" aria-labelledby="l-tipo"><button type="button" data-tipo="arriendo">Un arriendo</button><button type="button" data-tipo="venta">Una venta</button></div>
-        <div style="margin-top:14px">
-          <label for="valor" id="l-valor">Valor del arriendo al mes</label>
-          <div class="dinero"><span>$</span><input id="valor" type="text" inputmode="numeric" autocomplete="off"></div>
-        </div>
-        <div style="margin-top:14px">
-          <label for="comision">¿Cuánto te ganas tú por cerrarlo?</label>
-          <div class="dinero"><span>$</span><input id="comision" type="text" inputmode="numeric" autocomplete="off"></div>
-          <p class="calc" id="comision-nota"></p>
-        </div>
+        <label for="negocios">En un mes normal, ¿cuántos negocios cierras?</label>
+        <small>Arriendos y ventas, todos juntos.</small>
+        <div class="step"><button type="button" data-paso="negocios:-1" aria-label="Menos 1">−</button><input id="negocios" type="number" inputmode="numeric" min="0" max="500"><button type="button" data-paso="negocios:1" aria-label="Más 1">+</button><span class="de">negocios al mes</span></div>
       </div>
       <div class="q">
-        <label for="cierre">De cada 100 consultas, ¿cuántas terminan en negocio?</label>
-        <small>En inmobiliarias lo normal es entre 1 y 3. Si no sabes, deja 2.</small>
-        <div class="step"><button type="button" data-paso="cierre:-1" aria-label="Menos 1">−</button><input id="cierre" type="number" inputmode="numeric" min="0" max="100"><button type="button" data-paso="cierre:1" aria-label="Más 1">+</button><span class="de">de cada 100</span></div>
+        <label for="ganancia">¿Cuánta plata te dejan esos negocios en un mes normal?</label>
+        <small>Lo que te queda a ti de comisiones, sumando todo el mes. Un número aproximado sirve.</small>
+        <div class="dinero"><span>$</span><input id="ganancia" type="text" inputmode="numeric" autocomplete="off"></div>
+        <p class="calc" id="promedio"></p>
       </div>
     </div>
 
@@ -230,8 +220,8 @@ body{padding-bottom:72px}}
   <h2 style="margin-bottom:16px">Cómo se hace la cuenta</h2>
   <div class="how">
     <p><b>Consultas que se enfrían</b>Tus consultas del mes × las que respondes tarde. Si te llegan 120 y respondes tarde 4 de cada 10, se enfrían 48.</p>
-    <p><b>Negocios que se pierden</b>Consultas que se enfrían × cuántas cierras de cada 100. Con 48 frías y 2 de cada 100, pierdes casi 1 negocio al mes.</p>
-    <p><b>Plata que se enfría</b>Negocios perdidos × lo que te ganas por cada uno. Es lo que dejas de ganar, no lo que pierdes de tu bolsillo.</p>
+    <p><b>Negocios que se pierden</b>Si de 120 consultas cierras 3 negocios, cierras 2,5 de cada 100. Aplicado a las 48 que se enfrían, son 1,2 negocios que se pierden cada mes.</p>
+    <p><b>Plata que se enfría</b>Negocios perdidos × lo que ganas en promedio por negocio (la plata del mes ÷ los negocios del mes). Es lo que dejas de ganar, no lo que pierdes de tu bolsillo.</p>
     <p><b>Lo que te devuelve</b>Lo que has ganado gracias a la automatización ÷ lo que has pagado por ella. Si sale más de $1, ya te está dejando plata.</p>
   </div>
 </div></section>
@@ -246,7 +236,7 @@ body{padding-bottom:72px}}
     WHATSAPP: '',
   };
 
-  const KEY = 'calc-enfria-v1';
+  const KEY = 'calc-enfria-v2';
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const hoy = new Date();
   const claveMes = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -254,7 +244,7 @@ body{padding-bottom:72px}}
   const nombreMes = (k) => { const [a, m] = k.split('-'); return MESES[+m - 1] + ' ' + a; };
 
   const EJEMPLO = () => ({
-    consultas: 120, tarde: 4, tipo: 'arriendo', valor: 2500000, comision: 2500000, comisionManual: false, cierre: 2,
+    consultas: 120, tarde: 4, negocios: 3, ganancia: 7500000,
     inicial: 1500000, mensual: 350000, recupera: 50,
     meses: [{ mes: mesAtras(2), negocios: 1, plata: 2500000 }, { mes: mesAtras(1), negocios: 2, plata: 5000000 }],
     ejemplo: true,
@@ -272,19 +262,20 @@ body{padding-bottom:72px}}
   const leerDinero = (t) => +String(t).replace(/\D/g, '') || 0;
   const plural = (n, s, p) => (n === 1 ? s : p);
 
-  // ---------- Comisión sugerida ----------
-  function comisionSugerida() { return st.tipo === 'venta' ? st.valor * 0.03 : st.valor; }
-  function notaComision() {
-    if (st.comisionManual) return 'Pusiste tu propia cifra. <button type="button" id="volver" style="background:none;border:0;color:var(--yel);text-decoration:underline;cursor:pointer;padding:0;font-size:15px">Volver a la sugerida</button>';
-    return st.tipo === 'venta'
-      ? 'Lo calculamos como el <b>3 % del valor</b>, lo usual en Colombia. Si ganas otra cosa, cámbialo.'
-      : 'Lo calculamos como <b>un mes de arriendo</b>, lo usual por conseguir el inquilino. Si ganas otra cosa, cámbialo.';
+  // ---------- Promedios que salen de sus propios números ----------
+  function derivar() {
+    st.comision = st.negocios > 0 ? st.ganancia / st.negocios : 0;
+    st.tasa = st.consultas > 0 ? Math.min(1, st.negocios / st.consultas) : 0;
+    const de100 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(st.tasa * 100);
+    $('promedio').innerHTML = st.negocios > 0 && st.ganancia > 0
+      ? 'O sea que ganas en promedio <b>' + plata(st.comision) + ' por negocio</b> y cierras <b>' + de100 + ' de cada 100</b> consultas.'
+      : 'Pon tus negocios y tu plata del mes para hacer la cuenta.';
   }
 
   // ---------- Paso 1 ----------
   function paso1() {
     const frias = st.consultas * st.tarde / 10;
-    const perdidos = frias * st.cierre / 100;
+    const perdidos = frias * st.tasa;
     const mes = perdidos * st.comision;
     $('r-mes').textContent = corto(mes);
     $('r-anio').textContent = 'Al año son ' + corto(mes * 12) + '.';
@@ -304,7 +295,7 @@ body{padding-bottom:72px}}
       : perdidos > 0 ? '1 negocio cada ' + fmt(Math.max(2, Math.round(1 / perdidos))) + ' meses' : 'ningún negocio';
     $('explica').innerHTML =
       '<p>Cada mes <b>' + fmt(nf) + ' ' + plural(nf, 'consulta', 'consultas') + '</b> se enfrían porque nadie les contesta a tiempo.</p>' +
-      '<p>Con lo que cierras normalmente, eso es <b>' + textoPerdidos + '</b> que se va con otra inmobiliaria.</p>';
+      '<p>Con lo que cierras normalmente, eso es <b>' + textoPerdidos + '</b> que ' + (perdidos >= 0.9 && r1 !== 1 ? 'se van' : 'se va') + ' con otra inmobiliaria.</p>';
     return mes;
   }
 
@@ -338,7 +329,7 @@ body{padding-bottom:72px}}
 
     const necesita = st.comision > 0 ? st.mensual / st.comision : 0;
     let cubrir;
-    if (st.comision <= 0) cubrir = 'Pon cuánto te ganas por negocio para ver cuántos necesitas.';
+    if (st.comision <= 0) cubrir = 'Pon tus negocios y tu plata del mes para ver cuántos negocios necesitas.';
     else if (necesita < 1 / 12) cubrir = 'Con <b>un solo negocio extra</b> pagas más de un año de mensualidad.';
     else if (necesita <= 1) cubrir = 'Para pagar la mensualidad te basta con <b>1 negocio extra cada ' + fmt(Math.max(1, Math.floor(1 / necesita))) + ' ' + plural(Math.max(1, Math.floor(1 / necesita)), 'mes', 'meses') + '</b>.';
     else cubrir = 'Para pagar la mensualidad necesitas <b>' + fmt(Math.ceil(necesita)) + ' negocios extra al mes</b>.';
@@ -382,37 +373,26 @@ body{padding-bottom:72px}}
   }
 
   // ---------- Pintar todo ----------
-  function todo() { paso2(paso1()); paso3(); guardar(); }
+  function todo() { derivar(); paso2(paso1()); paso3(); guardar(); }
   function sincronizar() {
-    ['consultas', 'tarde', 'cierre'].forEach((k) => { $(k).value = st[k]; });
-    ['valor', 'comision', 'inicial', 'mensual'].forEach((k) => { $(k).value = fmt(st[k]); });
+    ['consultas', 'tarde', 'negocios'].forEach((k) => { $(k).value = st[k]; });
+    ['ganancia', 'inicial', 'mensual'].forEach((k) => { $(k).value = fmt(st[k]); });
     $('recupera').value = st.recupera;
-    document.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === st.tipo)));
-    $('l-valor').textContent = st.tipo === 'venta' ? 'Valor del inmueble' : 'Valor del arriendo al mes';
-    $('comision-nota').innerHTML = notaComision();
     pintarMeses();
     todo();
   }
 
   // ---------- Eventos ----------
-  const LIM = { consultas: [0, 5000], tarde: [0, 10], cierre: [0, 100] };
+  const LIM = { consultas: [0, 5000], tarde: [0, 10], negocios: [0, 500] };
   const fijar = (k, v) => { st[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], Math.round(+v || 0))); };
   document.addEventListener('click', (e) => {
     const p = e.target.closest('[data-paso]');
     if (p) { const [k, d] = p.dataset.paso.split(':'); fijar(k, st[k] + +d); $(k).value = st[k]; todo(); return; }
-    const t = e.target.closest('[data-tipo]');
-    if (t) {
-      st.tipo = t.dataset.tipo;
-      st.valor = st.tipo === 'venta' ? 350000000 : 2500000;
-      if (!st.comisionManual) st.comision = comisionSugerida();
-      sincronizar(); return;
-    }
-    if (e.target.id === 'volver') { st.comisionManual = false; st.comision = comisionSugerida(); sincronizar(); return; }
     if (e.target.id === 'borrar-ej') { st.meses = []; st.ejemplo = false; pintarMeses(); todo(); return; }
     const d = e.target.closest('[data-del]');
     if (d) { st.meses.splice(+d.dataset.del, 1); st.ejemplo = false; pintarMeses(); todo(); }
   });
-  ['consultas', 'tarde', 'cierre'].forEach((k) => {
+  ['consultas', 'tarde', 'negocios'].forEach((k) => {
     $(k).addEventListener('input', (e) => { fijar(k, e.target.value); todo(); });
     $(k).addEventListener('blur', (e) => { e.target.value = st[k]; });
   });
@@ -424,8 +404,7 @@ body{padding-bottom:72px}}
       todo();
     });
   }
-  campoDinero('valor', () => { if (!st.comisionManual) { st.comision = comisionSugerida(); $('comision').value = fmt(st.comision); } });
-  campoDinero('comision', () => { if (!st.comisionManual) { st.comisionManual = true; $('comision-nota').innerHTML = notaComision(); } });
+  campoDinero('ganancia');
   campoDinero('inicial');
   campoDinero('mensual');
   $('recupera').addEventListener('input', (e) => { st.recupera = +e.target.value; todo(); });
@@ -456,7 +435,7 @@ body{padding-bottom:72px}}
   const cta = $('cta');
   if (CONFIG.WHATSAPP) {
     cta.addEventListener('click', () => {
-      const msg = 'Hola, usé la calculadora: se me enfrían cerca de ' + corto(st.consultas * st.tarde / 10 * st.cierre / 100 * st.comision) + ' al mes por no responder a tiempo. Quiero ver cómo solucionarlo.';
+      const msg = 'Hola, usé la calculadora: se me enfrían cerca de ' + corto(st.consultas * st.tarde / 10 * st.tasa * st.comision) + ' al mes por no responder a tiempo. Quiero ver cómo solucionarlo.';
       cta.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent(msg);
     });
   } else {
